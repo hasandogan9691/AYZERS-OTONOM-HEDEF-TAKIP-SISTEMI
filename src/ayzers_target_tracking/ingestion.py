@@ -39,6 +39,7 @@ class IngestionDecision:
 class IngestionConfig:
     capacity: int = 4
     maximum_age_s: float = 0.5
+    replay_window_size: int = 1024
 
     def __post_init__(self) -> None:
         if (
@@ -47,6 +48,12 @@ class IngestionConfig:
             or self.capacity < 1
         ):
             raise ValueError("capacity must be a positive integer")
+        if (
+            isinstance(self.replay_window_size, bool)
+            or not isinstance(self.replay_window_size, int)
+            or self.replay_window_size < 1
+        ):
+            raise ValueError("replay_window_size must be a positive integer")
         if (
             isinstance(self.maximum_age_s, bool)
             or not isinstance(self.maximum_age_s, (int, float))
@@ -63,6 +70,7 @@ class BoundedFrameQueue:
         self._config = config or IngestionConfig()
         self._queue: deque[FrameEnvelope] = deque()
         self._accepted_keys: set[tuple[str, str]] = set()
+        self._accepted_key_order: deque[tuple[str, str]] = deque()
         self._last_accepted_time_by_sensor: dict[str, float] = {}
 
     @property
@@ -71,6 +79,10 @@ class BoundedFrameQueue:
 
     def __len__(self) -> int:
         return len(self._queue)
+
+    @property
+    def replay_history_size(self) -> int:
+        return len(self._accepted_keys)
 
     def submit(self, envelope: FrameEnvelope) -> IngestionDecision:
         self._validate_envelope(envelope)
@@ -109,6 +121,13 @@ class BoundedFrameQueue:
 
         self._queue.append(envelope)
         self._accepted_keys.add(key)
+        self._accepted_key_order.append(key)
+        while (
+            len(self._accepted_key_order)
+            > self._config.replay_window_size
+        ):
+            expired_key = self._accepted_key_order.popleft()
+            self._accepted_keys.discard(expired_key)
         self._last_accepted_time_by_sensor[source.sensor_id] = (
             source.captured_monotonic_s
         )
