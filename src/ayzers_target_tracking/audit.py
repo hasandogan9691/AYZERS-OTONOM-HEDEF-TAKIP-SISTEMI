@@ -102,8 +102,16 @@ class AuditLedger:
         ).encode("utf-8")
         record_hash = hashlib.sha256(encoded).hexdigest()
         record = AuditRecord(
-            **payload,
+            sequence=sequence,
             action=action,
+            outcome=outcome,
+            sensor_id=sensor_id,
+            frame_id=frame_id,
+            captured_monotonic_s=captured_monotonic_s,
+            detection_count=detection_count,
+            track_count=track_count,
+            error_code=error_code,
+            previous_hash=previous_hash,
             record_hash=record_hash,
         )
         self._records.append(record)
