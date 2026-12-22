@@ -1,6 +1,11 @@
+import math
 import unittest
 
-from ayzers_target_tracking.audit import AuditAction, AuditLedger
+from ayzers_target_tracking.audit import (
+    AuditAction,
+    AuditCapacityError,
+    AuditLedger,
+)
 from ayzers_target_tracking.contracts import (
     BoundingBox,
     DetectionEvidence,
@@ -130,6 +135,27 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(system.audit.records(), ())
 
 
+    def test_full_audit_ledger_preserves_queued_frame(self) -> None:
+        queue = BoundedFrameQueue()
+        engine = TrackingEngine()
+        audit = AuditLedger(max_records=1)
+        system = TrackingPipeline(
+            queue=queue,
+            detector=ValidDetector(),
+            engine=engine,
+            audit=audit,
+        )
+        system.submit(frame())
+
+        with self.assertRaises(AuditCapacityError):
+            system.process_next()
+
+        self.assertEqual(len(queue), 1)
+        self.assertEqual(engine.snapshots(), ())
+        self.assertEqual(len(audit), 1)
+        self.assertTrue(audit.verify())
+
+
 class AuditTests(unittest.TestCase):
     def test_equal_inputs_create_equal_hash_chain(self) -> None:
         first = AuditLedger()
@@ -168,6 +194,40 @@ class AuditTests(unittest.TestCase):
         )
         self.assertEqual(record.sequence, 1)
         self.assertEqual(record.previous_hash, "0" * 64)
+        self.assertTrue(ledger.verify())
+
+
+    def test_capacity_and_timestamp_inputs_are_fail_closed(self) -> None:
+        with self.assertRaises(ValueError):
+            AuditLedger(max_records=0)
+
+        ledger = AuditLedger(max_records=1)
+        with self.assertRaises(ValueError):
+            ledger.append(
+                action=AuditAction.INGESTION,
+                outcome="ACCEPTED",
+                sensor_id="camera-front",
+                frame_id="frame-1",
+                captured_monotonic_s=math.nan,
+            )
+        self.assertEqual(len(ledger), 0)
+
+        ledger.append(
+            action=AuditAction.INGESTION,
+            outcome="ACCEPTED",
+            sensor_id="camera-front",
+            frame_id="frame-1",
+            captured_monotonic_s=1.0,
+        )
+        with self.assertRaises(AuditCapacityError):
+            ledger.append(
+                action=AuditAction.PROCESSING,
+                outcome="PROCESSED",
+                sensor_id="camera-front",
+                frame_id="frame-1",
+                captured_monotonic_s=1.0,
+            )
+        self.assertEqual(len(ledger), 1)
         self.assertTrue(ledger.verify())
 
 
