@@ -6,6 +6,7 @@ from .association import (
     associate,
     intersection_over_union,
 )
+from .audit import AuditAction, AuditLedger, AuditRecord
 from .contracts import (
     BoundingBox,
     DetectionEvidence,
@@ -24,10 +25,18 @@ from .ingestion import (
     IngestionStatus,
 )
 from .lifecycle import LifecycleConfig, TrackingEngine
+from .pipeline import (
+    ProcessingResult,
+    ProcessingStatus,
+    TrackingPipeline,
+)
 from .replay import ReplayCycle, ReplayFrame, ReplayResult, run_replay
 
 __all__ = [
     "AssociationResult",
+    "AuditAction",
+    "AuditLedger",
+    "AuditRecord",
     "BoundedFrameQueue",
     "BoundingBox",
     "DetectionEvidence",
@@ -39,12 +48,15 @@ __all__ = [
     "IngestionStatus",
     "LifecycleConfig",
     "Match",
+    "ProcessingResult",
+    "ProcessingStatus",
     "ReplayCycle",
     "ReplayFrame",
     "ReplayResult",
     "TrackSnapshot",
     "TrackState",
     "TrackingEngine",
+    "TrackingPipeline",
     "associate",
     "intersection_over_union",
     "run_detector",
