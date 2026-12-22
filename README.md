@@ -37,6 +37,9 @@ FAZ 0 — Mimari sınır ve veri sözleşmeleri.
 
 ```bash
 PYTHONPATH=src python3 -m unittest discover -s tests -v
+python3 scripts/verify.py
 ```
+
+`scripts/verify.py` ağ erişimi veya üçüncü taraf denetim aracı kullanmadan kaynakları derler, tam test kümesini çalıştırır, paketi içe aktarır ve çalışma zamanı kaynaklarında ağ/alt süreç/dinamik kod sınırlarını doğrular.
 
 Ayrıntılar için [FAZ 0 mimari sınır belgesine](docs/FAZ_0_ARCHITECTURE_BOUNDARY.md) bakın.
