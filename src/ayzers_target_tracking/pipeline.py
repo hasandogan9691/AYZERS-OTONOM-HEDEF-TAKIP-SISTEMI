@@ -46,13 +46,14 @@ class TrackingPipeline:
         self._queue = queue
         self._detector = detector
         self._engine = engine
-        self._audit = audit or AuditLedger()
+        self._audit = audit if audit is not None else AuditLedger()
 
     @property
     def audit(self) -> AuditLedger:
         return self._audit
 
     def submit(self, frame: FrameEnvelope) -> IngestionDecision:
+        self._audit.ensure_capacity()
         decision = self._queue.submit(frame)
         self._audit.append(
             action=AuditAction.INGESTION,
@@ -64,6 +65,7 @@ class TrackingPipeline:
         return decision
 
     def process_next(self) -> ProcessingResult:
+        self._audit.ensure_capacity()
         frame = self._queue.pop()
         if frame is None:
             return ProcessingResult(
