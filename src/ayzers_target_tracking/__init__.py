@@ -6,7 +6,7 @@ from .association import (
     associate,
     intersection_over_union,
 )
-from .audit import AuditAction, AuditLedger, AuditRecord
+from .audit import AuditAction, AuditCapacityError, AuditLedger, AuditRecord
 from .contracts import (
     BoundingBox,
     DetectionEvidence,
@@ -36,6 +36,7 @@ from .synthetic import SyntheticDetector, SyntheticObject
 __all__ = [
     "AssociationResult",
     "AuditAction",
+    "AuditCapacityError",
     "AuditLedger",
     "AuditRecord",
     "BoundedFrameQueue",
