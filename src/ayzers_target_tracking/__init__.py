@@ -31,6 +31,7 @@ from .pipeline import (
     TrackingPipeline,
 )
 from .replay import ReplayCycle, ReplayFrame, ReplayResult, run_replay
+from .synthetic import SyntheticDetector, SyntheticObject
 
 __all__ = [
     "AssociationResult",
@@ -53,6 +54,8 @@ __all__ = [
     "ReplayCycle",
     "ReplayFrame",
     "ReplayResult",
+    "SyntheticDetector",
+    "SyntheticObject",
     "TrackSnapshot",
     "TrackState",
     "TrackingEngine",
