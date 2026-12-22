@@ -80,18 +80,6 @@ class BoundedFrameQueue:
         if key in self._accepted_keys:
             return self._decision(IngestionStatus.REJECTED_DUPLICATE, source)
 
-        age_s = (
-            envelope.received_monotonic_s
-            - source.captured_monotonic_s
-        )
-        if age_s < 0.0:
-            return self._decision(
-                IngestionStatus.REJECTED_OUT_OF_ORDER,
-                source,
-            )
-        if age_s > self._config.maximum_age_s:
-            return self._decision(IngestionStatus.REJECTED_STALE, source)
-
         last_time = self._last_accepted_time_by_sensor.get(
             source.sensor_id
         )
@@ -103,6 +91,18 @@ class BoundedFrameQueue:
                 IngestionStatus.REJECTED_OUT_OF_ORDER,
                 source,
             )
+
+        age_s = (
+            envelope.received_monotonic_s
+            - source.captured_monotonic_s
+        )
+        if age_s < 0.0:
+            return self._decision(
+                IngestionStatus.REJECTED_OUT_OF_ORDER,
+                source,
+            )
+        if age_s > self._config.maximum_age_s:
+            return self._decision(IngestionStatus.REJECTED_STALE, source)
 
         if len(self._queue) >= self._config.capacity:
             return self._decision(IngestionStatus.REJECTED_FULL, source)
