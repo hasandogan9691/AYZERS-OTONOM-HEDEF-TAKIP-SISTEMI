@@ -102,6 +102,32 @@ class LifecycleTests(unittest.TestCase):
             LifecycleConfig(minimum_confirmations=0)
         with self.assertRaises(ValueError):
             LifecycleConfig(stale_after_misses=0)
+        with self.assertRaises(ValueError):
+            LifecycleConfig(stale_retention_cycles=0)
+
+
+    def test_stale_track_is_pruned_after_bounded_retention(self) -> None:
+        engine = TrackingEngine(
+            LifecycleConfig(
+                minimum_confirmations=1,
+                stale_after_misses=2,
+                stale_retention_cycles=2,
+            )
+        )
+        engine.step(1.0, (detection("det-1", 1.0),))
+        self.assertEqual(
+            engine.step(2.0, ())[0].state,
+            TrackState.LOST,
+        )
+        self.assertEqual(
+            engine.step(3.0, ())[0].state,
+            TrackState.STALE,
+        )
+        self.assertEqual(
+            engine.step(4.0, ())[0].state,
+            TrackState.STALE,
+        )
+        self.assertEqual(engine.step(5.0, ()), ())
 
 
 class ReplayTests(unittest.TestCase):
