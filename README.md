@@ -36,7 +36,7 @@ FAZ 0 — Mimari sınır ve veri sözleşmeleri.
 ## Geliştirme
 
 ```bash
-python -m unittest discover -s tests -v
+PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
 
 Ayrıntılar için [FAZ 0 mimari sınır belgesine](docs/FAZ_0_ARCHITECTURE_BOUNDARY.md) bakın.
