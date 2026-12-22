@@ -21,6 +21,7 @@ class LifecycleConfig:
     minimum_iou: float = 0.3
     minimum_confirmations: int = 2
     stale_after_misses: int = 2
+    stale_retention_cycles: int = 2
     require_same_class: bool = True
 
     def __post_init__(self) -> None:
@@ -43,6 +44,12 @@ class LifecycleConfig:
             or self.stale_after_misses < 1
         ):
             raise ValueError("stale_after_misses must be a positive integer")
+        if (
+            isinstance(self.stale_retention_cycles, bool)
+            or not isinstance(self.stale_retention_cycles, int)
+            or self.stale_retention_cycles < 1
+        ):
+            raise ValueError("stale_retention_cycles must be a positive integer")
         if not isinstance(self.require_same_class, bool):
             raise ValueError("require_same_class must be boolean")
 
@@ -158,6 +165,11 @@ class TrackingEngine:
                 continue
 
             miss_count = prior.miss_count + 1
+            if miss_count >= (
+                self._config.stale_after_misses
+                + self._config.stale_retention_cycles
+            ):
+                continue
             state = (
                 TrackState.STALE
                 if miss_count >= self._config.stale_after_misses
