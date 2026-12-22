@@ -113,6 +113,31 @@ class FrameQueueTests(unittest.TestCase):
         self.assertEqual(second.status, IngestionStatus.ACCEPTED)
 
 
+    def test_replay_history_is_bounded(self) -> None:
+        queue = BoundedFrameQueue(
+            IngestionConfig(
+                capacity=1,
+                maximum_age_s=0.5,
+                replay_window_size=1,
+            )
+        )
+        queue.submit(envelope("frame-1", 1.0, 1.1))
+        queue.pop()
+        queue.submit(envelope("frame-2", 2.0, 2.1))
+        queue.pop()
+
+        self.assertEqual(queue.replay_history_size, 1)
+        replay = queue.submit(envelope("frame-1", 1.0, 2.1))
+        self.assertEqual(
+            replay.status,
+            IngestionStatus.REJECTED_OUT_OF_ORDER,
+        )
+
+    def test_invalid_replay_window_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            IngestionConfig(replay_window_size=0)
+
+
 class FakeDetector:
     detector_id = "fake-detector"
 
