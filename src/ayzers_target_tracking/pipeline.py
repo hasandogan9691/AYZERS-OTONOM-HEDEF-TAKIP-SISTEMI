@@ -65,8 +65,7 @@ class TrackingPipeline:
         return decision
 
     def process_next(self) -> ProcessingResult:
-        self._audit.ensure_capacity()
-        frame = self._queue.pop()
+        frame = self._queue.peek()
         if frame is None:
             return ProcessingResult(
                 status=ProcessingStatus.NO_FRAME,
@@ -76,6 +75,11 @@ class TrackingPipeline:
                 tracks=self._engine.snapshots(),
                 audit_record=None,
             )
+
+        self._audit.ensure_capacity()
+        frame = self._queue.pop()
+        if frame is None:
+            raise RuntimeError("queued frame disappeared before processing")
 
         detections: tuple[DetectionEvidence, ...] = ()
         try:
