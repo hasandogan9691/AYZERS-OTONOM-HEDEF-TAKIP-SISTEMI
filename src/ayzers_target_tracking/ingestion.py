@@ -133,6 +133,11 @@ class BoundedFrameQueue:
         )
         return self._decision(IngestionStatus.ACCEPTED, source)
 
+    def peek(self) -> FrameEnvelope | None:
+        if not self._queue:
+            return None
+        return self._queue[0]
+
     def pop(self) -> FrameEnvelope | None:
         if not self._queue:
             return None
